@@ -1,1 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
+@use "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-light: #F8FAFC; /* Bright Snow */
+  --color-background: #E2E8F0; /* Alice Blue */
+  --color-secondary: #BAE6FD; /* Icy Snow */
+  --color-primary: #0369A1; /* Cornflower Ocean */
+
+  /* Semantic colors */
+  --color-success: #25d867;
+  --color-warning: #e2a25a;
+  --color-danger: #DC2626;
+  --color-info: #2563EB;
+
+  /* Typography */
+  --font-heading: "Manrope", sans-serif;
+  --font-sans: "Inter", sans-serif;
+}
+
+/* Global defaults */
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #F8FAFC;
+  color: #334155;
+}
+
+html {
+  scroll-behavior: smooth;
+}

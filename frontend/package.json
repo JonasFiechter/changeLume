@@ -1,5 +1,5 @@
 {
-  "name": "change-lume",
+  "name": "changeLume",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -20,8 +20,11 @@
     "@angular/platform-server": "^22.3.0",
     "@angular/router": "^22.3.0",
     "@angular/ssr": "^22.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "express": "^5.1.0",
+    "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
+    "tailwindcss": "^4.3.5",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

@@ -1,2 +1,2 @@
 api: cd backend && python -m uvicorn main:app --reload --port 8000
-frontend: cd frontend && npm start -- --host 127.0.0.1
+frontend: cd frontend && env -u PORT npm start -- --port 4200

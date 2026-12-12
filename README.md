@@ -1,6 +1,6 @@
-# changeLume
+![changeLume Logo](./frontend/assets/logo.png)
 
-**Illuminate every change. Control every release.**
+**Manage changes with clarity and control.**
 
 Change Management &amp; Execution Platform.
 
@@ -81,64 +81,44 @@ changeLume aims to provide one place to coordinate that process, with traceabili
 
 ## Design principles
 
-- **Integration-first:** connect to existing engineering tools instead of replacing them.
-- **Provider-independent:** keep integrations behind well-defined connector interfaces.
-- **Auditable by design:** make approvals, actions, and outcomes traceable.
-- **Human-controlled execution:** use explicit gates and intervention points for operationally sensitive actions.
-- **Incremental adoption:** allow teams to introduce changeLume without redesigning their delivery process.
-- **Open source foundation:** build a useful self-hostable platform, with room for optional commercial services and enterprise capabilities.
 
-## Planned technology direction
+### Brand Colors
 
-The initial technical direction is:
+| Color | Name | CSS Variable | HEX |
+|:---:|---|---|---|
+| ![#F8FAFC](https://placehold.co/20x20/F8FAFC/F8FAFC.png) | Bright Snow | `--color-light` | `#F8FAFC` |
+| ![#E2E8F0](https://placehold.co/20x20/E2E8F0/E2E8F0.png) | Alice Blue | `--color-background-alt` | `#E2E8F0` |
+| ![#BAE6FD](https://placehold.co/20x20/BAE6FD/BAE6FD.png) | Icy Snow | `--color-secondary` | `#BAE6FD` |
+| ![#0369A1](https://placehold.co/20x20/0369A1/0369A1.png) | Cornflower Ocean | `--color-primary` | `#0369A1` |
 
-| Area | Candidate technology |
-|---|---|
-| Backend API | Python, Django, Django REST Framework |
-| Background jobs | Celery |
-| Database | PostgreSQL |
-| Cache and broker | Redis |
-| Frontend | React and TypeScript |
-| Real-time updates | Server-Sent Events or WebSockets |
-| Authentication | Keycloak / OpenID Connect |
-| Containers | Docker |
-| Deployment | Kubernetes |
-| Observability | Prometheus and Grafana |
-| Initial integration | GitLab |
+### Semantic Colors
 
-These are proposed technologies, not a guarantee that every component is already implemented. The architecture may evolve as the project develops.
+| Color | Name | CSS Variable | HEX | Usage |
+|:---:|---|---|---|---|
+| 🟢 | Success | `--color-success` | `#25D867` | Successful operations and confirmations |
+| 🟠 | Warning | `--color-warning` | `#E2A25A` | Warnings and attention-required states |
+| 🔴 | Danger | `--color-danger` | `#DC2626` | Errors and destructive actions |
+| 🔵 | Info | `--color-info` | `#2563EB` | Informational messages and notifications |
 
-## High-level domain concepts
+## Typography
 
-The initial domain model is expected to include:
+The application uses two font families to establish a consistent visual hierarchy.
 
-- **ChangeRequest** — the change being proposed and managed.
-- **ExecutionPlan** — the ordered plan for carrying out the change.
-- **ExecutionStep** — an individual manual or automated action.
-- **Approval** — a decision made by an authorized reviewer.
-- **HealthCheck** — a validation of service or environment health.
-- **Service** — an application or infrastructure component affected by changes.
-- **Integration** — a connection to an external engineering or operations tool.
-- **Evidence** — logs, outputs, links, and other records supporting the audit trail.
+### Headings
 
-## Roadmap
+**Manrope**
 
-See [ROADMAP.md](ROADMAP.md) for the planned development milestones and goals.
+- CSS Variable: `--font-heading`
+- Font Family: `"Manrope", sans-serif`
+- Usage: Page titles, section headings, dashboard headings and important labels.
 
-The roadmap is directional and may change as the project is implemented and feedback is gathered.
+### Body Text
 
-## Getting started
+**Inter**
 
-The project is currently in its planning / early development stage. Setup instructions will be added as the initial application structure and development environment are established.
+- CSS Variable: `--font-sans`
+- Font Family: `"Inter", sans-serif`
+- Usage: General text, descriptions, forms, tables, buttons and navigation.
 
-## Contributing
-
-Contributions, ideas, and feedback will be welcome. Contribution guidelines, development setup, and coding standards will be documented as the repository takes shape.
-
-## License
-
-The project's open-source and commercial licensing strategy is still being finalized. A license will be added before the first public release. Until then, do not assume that the repository is available for unrestricted use, modification, or redistribution.
-
----
 
 **changeLume** — *Illuminate every change. Control every release.*

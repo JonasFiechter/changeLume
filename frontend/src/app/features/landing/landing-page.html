@@ -1,0 +1,283 @@
+
+<main class="min-h-screen bg-light text-slate-700">
+    
+  <!-- Navigation -->
+  <header class="border-b border-border bg-surface">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+
+      <a routerLink="/" class="font-heading text-2xl font-bold text-primary">
+        changeLume
+      </a>
+
+      <div class="flex items-center gap-6">
+        <a href="#features" class="hidden text-sm font-medium hover:text-primary md:block">
+          Features
+        </a>
+
+        <a href="#about" class="hidden text-sm font-medium hover:text-primary md:block">
+          About
+        </a>
+
+        <a
+          routerLink="/dashboard"
+          class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
+        >
+          Access platform
+        </a>
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="mx-auto h-screen grid max-w-7xl items-center gap-12 px-6 py-24 md:grid-cols-2">
+
+    <div>
+      <span class="mb-5 inline-block rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-primary">
+        Change Management, simplified
+      </span>
+
+      <h1 class="font-heading text-4xl font-bold leading-tight text-slate-900 md:text-6xl">
+        Manage changes with
+        <span class="text-primary">clarity and control.</span>
+      </h1>
+
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-500">
+        Plan, coordinate and monitor organizational changes through
+        a centralized platform designed to keep every operation simplified and under control.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-4">
+        <a
+          routerLink="/dashboard"
+          class="rounded-lg bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-hover"
+        >
+          Get started
+        </a>
+
+        <a
+          href="#features"
+          class="rounded-lg border border-border bg-surface px-6 py-3 font-semibold text-slate-700 transition hover:bg-background"
+        >
+          Explore features
+        </a>
+      </div>
+
+        <a
+            href="#features"
+            aria-label="Scroll to features"
+            class="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-slate-400 transition hover:text-primary"
+        >
+            <span class="text-xs font-medium uppercase tracking-widest">
+            Discover more
+            </span>
+
+            <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.8"
+            stroke="currentColor"
+            class="h-6 w-6 animate-bounce"
+            >
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+        </a>
+    </div>
+
+    <!-- Visual placeholder -->
+    <div class="rounded-2xl border border-border bg-surface p-8 shadow-xl">
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="font-heading text-lg font-bold text-slate-800">
+          Change overview
+        </h2>
+        <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+          Operational
+        </span>
+      </div>
+
+      <div class="space-y-5">
+        <div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span>Infrastructure upgrade</span>
+            <span class="font-semibold">75%</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100">
+            <div class="h-2 w-3/4 rounded-full bg-primary"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span>Database migration</span>
+            <span class="font-semibold">45%</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100">
+            <div class="h-2 w-[45%] rounded-full bg-sky-400"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex justify-between text-sm">
+            <span>Security updates</span>
+            <span class="font-semibold">90%</span>
+          </div>
+          <div class="h-2 rounded-full bg-slate-100">
+            <div class="h-2 w-[90%] rounded-full bg-green-500"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 grid grid-cols-3 gap-3 border-t border-border pt-6 text-center">
+        <div>
+          <p class="text-2xl font-bold text-primary">24</p>
+          <p class="text-xs text-slate-500">Changes</p>
+        </div>
+        <div>
+          <p class="text-2xl font-bold text-primary">18</p>
+          <p class="text-xs text-slate-500">Completed</p>
+        </div>
+        <div>
+          <p class="text-2xl font-bold text-primary">06</p>
+          <p class="text-xs text-slate-500">In progress</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+<!-- Features -->
+<section id="features" class="bg-background px-6 py-28">
+  <div class="mx-auto max-w-7xl">
+
+    <!-- Section heading -->
+    <div class="mx-auto mb-16 max-w-2xl text-center">
+      <span class="text-sm font-semibold uppercase tracking-widest text-primary">
+        Built for better operations
+      </span>
+
+      <h2 class="mt-4 font-heading text-3xl font-bold tracking-tight text-slate-900 md:text-4xl">
+        Everything you need to manage change.
+      </h2>
+
+      <p class="mt-5 text-lg leading-relaxed text-slate-500">
+        From planning to execution, keep every change organized,
+        visible and under control.
+      </p>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="grid gap-6 md:grid-cols-3">
+
+      <!-- Dashboard -->
+      <article class="group rounded-2xl border border-border/70 bg-surface p-8 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-slate-200/50">
+
+        <div class="mb-8 flex items-center justify-between">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke-width="1.6" stroke="currentColor" class="h-6 w-6">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3.75 3v17.25h16.5M7.5 14.25l4.5-4.5 3 3L21 6.75" />
+            </svg>
+          </div>
+        </div>
+
+        <h3 class="font-heading text-xl font-bold text-slate-800">
+          Centralized visibility
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-slate-500">
+          Get a clear overview of ongoing changes, operational metrics
+          and progress from one centralized workspace.
+        </p>
+
+        <div class="mt-8 h-px w-full bg-border transition-colors group-hover:bg-primary/30"></div>
+
+        <p class="mt-5 text-sm font-medium text-primary">
+          See the bigger picture
+        </p>
+      </article>
+
+      <!-- Lifecycle -->
+      <article class="group rounded-2xl border border-border/70 bg-surface p-8 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-slate-200/50">
+
+        <div class="mb-8 flex items-center justify-between">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke-width="1.6" stroke="currentColor" class="h-6 w-6">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M16.023 9.348h4.992V4.356M20.523 9.348a9 9 0 1 0 1.5 5.652" />
+            </svg>
+          </div>
+        </div>
+
+        <h3 class="font-heading text-xl font-bold text-slate-800">
+          Complete lifecycle
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-slate-500">
+          Coordinate work orders, execution steps, approvals and
+          timelines throughout the entire change process.
+        </p>
+
+        <div class="mt-8 h-px w-full bg-border transition-colors group-hover:bg-primary/30"></div>
+
+        <p class="mt-5 text-sm font-medium text-primary">
+          From planning to completion
+        </p>
+      </article>
+
+      <!-- Templates -->
+      <article class="group rounded-2xl border border-border/70 bg-surface p-8 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-slate-200/50">
+
+        <div class="mb-8 flex items-center justify-between">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-50 text-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+              stroke-width="1.6" stroke="currentColor" class="h-6 w-6">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.586a1 1 0 0 1 .707.293l5.414 5.414A1 1 0 0 1 19 9.414V19a2 2 0 0 1-2 2Z" />
+            </svg>
+          </div>
+        </div>
+
+        <h3 class="font-heading text-xl font-bold text-slate-800">
+          Standardized processes
+        </h3>
+
+        <p class="mt-4 leading-relaxed text-slate-500">
+          Build reusable templates that bring consistency,
+          structure and predictability to your change processes.
+        </p>
+
+        <div class="mt-8 h-px w-full bg-border transition-colors group-hover:bg-primary/30"></div>
+
+        <p class="mt-5 text-sm font-medium text-primary">
+          Build consistency at scale
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+  <!-- About -->
+  <section id="about" class="px-6 py-20 text-center">
+    <h2 class="font-heading text-3xl font-bold text-slate-900">
+      Better visibility. Better decisions.
+    </h2>
+    <p class="mx-auto mt-4 max-w-2xl text-slate-500">
+      changeLume brings people, processes and operations together,
+      helping teams execute changes with confidence.
+    </p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-border bg-surface px-6 py-8">
+    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-4 text-sm text-slate-500 md:flex-row">
+      <span>© 2026 changeLume. All rights reserved.</span>
+      <span>Change Management Platform</span>
+    </div>
+  </footer>
+
+</main>
