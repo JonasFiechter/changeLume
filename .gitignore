@@ -221,3 +221,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ==================================================
+# Node.js / Angular
+# ==================================================
+
+# Dependencies
+frontend/node_modules/
+
+# Angular build artifacts
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Nx cache (if introduced later)
+frontend/.nx/
+
+# Logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+
+# Environment secrets
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# TypeScript build cache
+frontend/*.tsbuildinfo
