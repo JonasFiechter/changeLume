@@ -2,29 +2,43 @@
 <main class="min-h-screen bg-light text-slate-700">
     
   <!-- Navigation -->
-  <header class="border-b border-border bg-surface">
+  <header class="bg-background">
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
 
       <a routerLink="/" class="font-heading text-2xl font-bold text-primary">
         changeLume
       </a>
 
-      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-6">
         <a href="#features" class="hidden text-sm font-medium hover:text-primary md:block">
-          Features
+            Features
         </a>
 
         <a href="#about" class="hidden text-sm font-medium hover:text-primary md:block">
-          About
+            About
         </a>
 
         <a
-          routerLink="/dashboard"
-          class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
+            href="https://github.com/JonasFiechter/changeLume"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden items-center gap-2 text-sm font-medium transition hover:text-primary md:flex"
         >
-          Access platform
+            <svg xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.49.5.092.682-.217.682-.48 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.342-3.369-1.342-.455-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.091-.646.35-1.087.636-1.337-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.684-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0 1 12 6.845a9.56 9.56 0 0 1 2.504.337c1.909-1.294 2.748-1.025 2.748-1.025.546 1.377.203 2.394.1 2.647.64.7 1.028 1.593 1.028 2.684 0 3.842-2.339 4.687-4.566 4.936.359.31.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .265.18.576.688.478A10.001 10.001 0 0 0 22 12c0-5.523-4.477-10-10-10Z" />
+            </svg>
+            GitHub
         </a>
-      </div>
+
+        <a
+            routerLink="/dashboard"
+            class="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
+        >
+            Access platform
+        </a>
+        </div>
 
     </nav>
   </header>
