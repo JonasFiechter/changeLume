@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from models.auth import HealthResponse
+from models import HealthResponse
 
 router = APIRouter(tags=["health"])
 

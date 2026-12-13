@@ -9,28 +9,6 @@ class HealthResponse(BaseModel):
     service: str
 
 
-class CsrfTokenResponse(BaseModel):
-    csrfToken: str
-
-
-class SsoProviderInfo(BaseModel):
-    key: str
-    displayName: str
-    type: Literal["oidc", "github"]
-
-
-class ExternalProviderInfo(BaseModel):
-    key: str
-    displayName: str
-
-
-class AuthProvidersResponse(BaseModel):
-    passwordLogin: bool
-    selfRegistration: bool
-    ssoProviders: list[SsoProviderInfo]
-    externalProviders: list[ExternalProviderInfo]
-
-
 class OrganizationSummary(BaseModel):
     id: str
     name: str
@@ -76,22 +54,6 @@ class RegisterRequest(BaseModel):
     fullName: str = Field(min_length=2, max_length=150)
     organizationName: str = Field(min_length=2, max_length=150)
     password: str = Field(min_length=8, max_length=128)
-
-
-class OtpSentResponse(BaseModel):
-    status: Literal["otp_sent"] = "otp_sent"
-    maskedEmail: str
-    expiresInSeconds: int
-    resendCooldownSeconds: int
-
-
-class ExternalTokenVerifyRequest(BaseModel):
-    idToken: str = Field(min_length=10)
-    organizationName: str | None = Field(default=None, max_length=150)
-
-
-class SsoAuthorizeResponse(BaseModel):
-    authorizationUrl: str
 
 
 class MessageResponse(BaseModel):

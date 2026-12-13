@@ -1,3 +1,3 @@
-from middleware.security import SecurityMiddleware
+from .security import SecurityMiddleware
 
 __all__ = ["SecurityMiddleware"]
