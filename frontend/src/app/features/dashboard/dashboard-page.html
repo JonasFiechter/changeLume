@@ -1,0 +1,151 @@
+<div class="min-h-screen bg-light text-slate-700">
+  <!-- Top Bar (matches landing page header) -->
+  <header class="bg-background">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+      <div class="flex items-center gap-4">
+        <a routerLink="/" class="font-heading text-2xl font-bold text-primary">changeLume</a>
+        @if (authService.user()?.organization; as org) {
+          <span class="rounded-full bg-secondary px-3.5 py-1 text-xs font-semibold text-primary">
+            {{ org.name }} · {{ org.role }}
+          </span>
+        }
+      </div>
+
+      <div class="flex items-center gap-4">
+        @if (authService.user(); as user) {
+          <span class="hidden text-sm font-medium text-slate-600 sm:inline">{{ user.email }}</span>
+        }
+        <button
+          type="button"
+          (click)="signOut()"
+          class="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-10">
+    <div class="mb-8">
+      <h1 class="font-heading text-3xl font-bold text-slate-900">
+        Welcome, {{ authService.user()?.fullName }}
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Your authenticated Change Management workspace is protected by HttpOnly cookies and CSRF headers.
+      </p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="mb-6 rounded-xl border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <section class="grid gap-6 md:grid-cols-3">
+      <article class="rounded-2xl border border-border/70 bg-surface p-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-primary">Change Requests</p>
+        <p class="mt-2 font-heading text-2xl font-bold text-slate-900">Ready</p>
+        <p class="mt-1 text-sm text-slate-500">
+          Track planned windows, scope, risk, and execution steps.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-border/70 bg-surface p-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-primary">Workspace Role</p>
+        <p class="mt-2 font-heading text-2xl font-bold text-slate-900">
+          {{ (authService.user()?.organization?.role || 'member') | uppercase }}
+        </p>
+        <p class="mt-1 text-sm text-slate-500">
+          Role-based authorization protects change approvals and resource controls.
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-border/70 bg-surface p-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-primary">Email Status</p>
+        <p class="mt-2 font-heading text-2xl font-bold text-slate-900">
+          {{ authService.user()?.isVerified ? 'Verified' : 'Pending OTP' }}
+        </p>
+        <p class="mt-1 text-sm text-slate-500">
+          Verified via single-use Email OTP or trusted OIDC / external identity provider.
+        </p>
+      </article>
+    </section>
+
+    <section class="mt-8 grid gap-6 lg:grid-cols-12">
+      <div class="rounded-2xl border border-border/70 bg-surface p-6 lg:col-span-5">
+        <h2 class="font-heading text-lg font-bold text-slate-900">Identity &amp; Providers</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Connected authentication methods and linked identity providers.
+        </p>
+
+        <div class="mt-5 space-y-3 text-sm">
+          <div class="rounded-xl border border-border/70 p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Linked External / OIDC Providers
+            </p>
+            <p class="mt-1 font-medium text-slate-800">
+              {{ (authService.user()?.linkedProviders || []).join(', ') || 'Email & password' }}
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-light p-4 text-xs text-slate-600">
+            <p class="font-semibold text-slate-800">Session authentication methods</p>
+            <p class="mt-1 font-mono">
+              {{ (authService.user()?.authMethods || []).join(', ') || 'cookie-session' }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-border/70 bg-surface p-6 lg:col-span-7">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-heading text-lg font-bold text-slate-900">Active Sessions</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              Revoking a session invalidates its access and refresh tokens.
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="signOutAll()"
+            class="rounded-lg border border-danger/30 px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-red-50"
+          >
+            Sign out all
+          </button>
+        </div>
+
+        <div class="mt-5 space-y-3">
+          @for (session of sessions(); track session.id) {
+            <div class="flex items-center justify-between rounded-xl border border-border/70 px-4 py-3 text-sm">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-slate-800">{{ session.authMethod }}</span>
+                  @if (session.isCurrent) {
+                    <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">
+                      Current
+                    </span>
+                  }
+                </div>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  Last active {{ session.lastUsedAt | date: 'short' }}
+                  @if (session.ipAddress) {
+                    · {{ session.ipAddress }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                [disabled]="busy()"
+                (click)="revokeSession(session.id, session.isCurrent)"
+                class="text-xs font-semibold text-danger hover:underline"
+              >
+                Revoke
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

@@ -120,5 +120,26 @@ The application uses two font families to establish a consistent visual hierarch
 - Font Family: `"Inter", sans-serif`
 - Usage: General text, descriptions, forms, tables, buttons and navigation.
 
+## Contributing
+
+Contributions are welcome. To keep code style, static types, and tests consistent across the backend and frontend, run the unified check script before opening a pull request:
+
+```bash
+./test.sh           # Run all backend & frontend linters, typecheckers, and tests
+./test.sh backend   # Run only backend checks
+./test.sh frontend  # Run only frontend checks
+```
+
+### Tooling stack
+
+- **Backend (Python / FastAPI)** configured in [backend/pyproject.toml](./backend/pyproject.toml):
+  - **Linter & Formatter**: `ruff check .` and `ruff format --check .`
+  - **Typechecker**: `mypy .` (strict mode with `pydantic.mypy`)
+  - **Tests**: `pytest`
+- **Frontend (Angular / TypeScript)** configured in [frontend/eslint.config.js](./frontend/eslint.config.js) and [frontend/tsconfig.json](./frontend/tsconfig.json):
+  - **Linter**: `npm run lint` (`eslint` + `angular-eslint` for TypeScript and HTML templates)
+  - **Typechecker**: `npm run typecheck` (`ngc --noEmit` + `tsc --noEmit` in strict mode)
+  - **Formatter**: `npm run format` / `npm run format:check` (`prettier`)
+  - **Tests**: `npm test -- --watch=false` (`vitest`)
 
 **changeLume** — *Illuminate every change. Control every release.*

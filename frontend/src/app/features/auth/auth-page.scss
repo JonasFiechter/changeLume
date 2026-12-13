@@ -1,0 +1,71 @@
+
+.auth-page {
+  background-color: var(--color-light);
+}
+
+.auth-page::before {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  content: "";
+  pointer-events: none;
+
+  background-image:
+    radial-gradient(
+      ellipse at 18% 25%,
+      color-mix(in srgb, var(--color-secondary) 85%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 82% 75%,
+      color-mix(in srgb, var(--color-primary) 14%, transparent),
+      transparent 42%
+    ),
+    linear-gradient(
+      115deg,
+      var(--color-light) 0%,
+      color-mix(in srgb, var(--color-secondary) 45%, var(--color-light)) 45%,
+      var(--color-light) 100%
+    );
+
+  background-size:
+    160% 160%,
+    170% 170%,
+    220% 220%;
+
+  background-position:
+    0% 50%,
+    100% 50%,
+    0% 50%;
+
+  animation: auth-background-flow 18s ease-in-out infinite;
+}
+
+@keyframes auth-background-flow {
+  0% {
+    background-position:
+      0% 50%,
+      100% 50%,
+      0% 50%;
+  }
+
+  50% {
+    background-position:
+      100% 50%,
+      0% 50%,
+      100% 50%;
+  }
+
+  100% {
+    background-position:
+      0% 50%,
+      100% 50%,
+      0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page::before {
+    animation: none;
+  }
+}
