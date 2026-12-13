@@ -30,7 +30,6 @@ class UserProfile(BaseModel):
 class AuthSuccessResponse(BaseModel):
     status: Literal["authenticated"] = "authenticated"
     user: UserProfile
-    csrfToken: str
 
 
 class EmailVerificationRequiredResponse(BaseModel):

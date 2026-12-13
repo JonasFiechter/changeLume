@@ -27,8 +27,7 @@
       <!-- AUTHENTICATION MODE SELECTOR -->
       <!-- ============================================ -->
 
-      @if (mode() !== 'verify-email') {
-        <div
+      <div
           class="mb-7 flex border-b border-slate-200"
           role="tablist"
           aria-label="Authentication mode"
@@ -48,8 +47,7 @@
             Sign in
           </button>
 
-          @if (providers().selfRegistration) {
-            <button
+          <button
               type="button"
               role="tab"
               (click)="switchMode('register')"
@@ -62,10 +60,7 @@
             >
               Create account
             </button>
-          }
         </div>
-      }
-
 
       <!-- ============================================ -->
       <!-- FEEDBACK MESSAGES -->
@@ -80,17 +75,6 @@
           {{ errorMessage() }}
         </div>
       }
-
-      @if (infoMessage()) {
-        <div
-          role="status"
-          class="mb-5 rounded-xl border border-info/20 bg-blue-50
-                 px-4 py-3 text-sm leading-relaxed text-blue-700"
-        >
-          {{ infoMessage() }}
-        </div>
-      }
-
 
       <!-- ============================================ -->
       <!-- LOGIN -->
@@ -366,18 +350,6 @@
                 </button>
               </div>
 
-              <!-- Password Strength -->
-              <div
-                class="mt-3 grid grid-cols-4 gap-1.5"
-                aria-label="Password strength"
-              >
-                @for (step of [1, 2, 3, 4]; track step) {
-                  <span
-                    class="h-1 rounded-full bg-slate-200 transition-colors"
-                    [class.!bg-primary]="passwordStrength() >= step"
-                  ></span>
-                }
-              </div>
             </div>
 
             <!-- Submit -->
@@ -393,342 +365,11 @@
               {{ loading() ? 'Creating account...' : 'Create account' }}
             </button>
 
-            <p class="text-center text-xs text-slate-400">
-              You'll receive an email with a verification code.
-            </p>
-
           </form>
         </div>
       }
 
 
-      <!-- ============================================ -->
-      <!-- EMAIL VERIFICATION -->
-      <!-- ============================================ -->
-
-      @if (mode() === 'verify-email') {
-        <div class="animate-[view-entrance_250ms_ease_both] text-center">
-
-          <div
-            class="mx-auto mb-5 grid h-14 w-14 place-items-center
-                   rounded-2xl bg-sky-50 text-primary"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke-width="1.6"
-              stroke="currentColor"
-              class="h-7 w-7"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"
-              />
-            </svg>
-          </div>
-
-          <h1
-            class="font-heading text-2xl font-extrabold tracking-tight
-                   text-slate-900"
-          >
-            Verify your email
-          </h1>
-
-          <p class="mt-2 text-sm leading-relaxed text-slate-500">
-            We sent a 6-digit verification code to
-            <strong class="font-semibold text-slate-700">
-              {{ maskedEmail() }}
-            </strong>.
-            Enter it below to confirm your email address.
-          </p>
-
-          <form
-            [formGroup]="verifyEmailForm"
-            (ngSubmit)="submitEmailVerification()"
-            class="mt-7 space-y-5 text-left"
-          >
-
-            <div>
-              <label
-                for="verify-otp-code"
-                class="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Verification code
-              </label>
-
-              <input
-                id="verify-otp-code"
-                type="text"
-                inputmode="numeric"
-                maxlength="6"
-                formControlName="code"
-                autocomplete="one-time-code"
-                placeholder="000000"
-                class="w-full rounded-xl border border-border bg-white
-                       px-4 py-4 text-center font-mono text-2xl
-                       tracking-[0.4em] text-slate-900 outline-hidden
-                       transition placeholder:text-slate-300
-                       focus:border-primary focus:ring-2 focus:ring-primary/15"
-              />
-
-              @if (
-                verifyEmailForm.controls.code.touched &&
-                verifyEmailForm.controls.code.invalid
-              ) {
-                <p class="mt-2 text-xs text-danger">
-                  Enter the 6-digit numeric code sent to your email.
-                </p>
-              }
-            </div>
-
-            <button
-              type="submit"
-              [disabled]="loading()"
-              class="w-full rounded-xl bg-primary px-4 py-3.5 text-sm
-                     font-bold text-white shadow-sm transition-all
-                     hover:-translate-y-0.5 hover:bg-primary-hover
-                     hover:shadow-md disabled:cursor-not-allowed
-                     disabled:opacity-60"
-            >
-              {{ loading() ? 'Verifying email...' : 'Verify email & continue' }}
-            </button>
-
-            <div
-              class="flex flex-wrap items-center justify-between gap-3
-                     border-t border-slate-100 pt-5"
-            >
-              <button
-                type="button"
-                (click)="resendVerificationCode()"
-                [disabled]="resendCooldown() > 0 || loading()"
-                class="text-xs font-semibold text-primary transition
-                       hover:underline disabled:cursor-not-allowed
-                       disabled:text-slate-400"
-              >
-                @if (resendCooldown() > 0) {
-                  Resend code in {{ resendCooldown() }}s
-                } @else {
-                  Resend verification code
-                }
-              </button>
-
-              <button
-                type="button"
-                (click)="switchMode('login')"
-                class="text-xs font-medium text-slate-500 transition
-                       hover:text-slate-800"
-              >
-                Back to sign in
-              </button>
-            </div>
-
-          </form>
-        </div>
-      }
-
-
-      <!-- ============================================ -->
-      <!-- EXTERNAL AUTHENTICATION -->
-      <!-- ============================================ -->
-
-      @if (mode() === 'login' || mode() === 'register') {
-
-        @if (
-          primaryOidcProviders().length > 0 ||
-          socialOidcProviders().length > 0 ||
-          providers().externalProviders.length > 0
-        ) {
-          <div class="mt-7">
-
-            <!-- Divider -->
-            <div class="relative flex items-center gap-3">
-              <div class="h-px flex-1 bg-slate-200"></div>
-
-              <span
-                class="shrink-0 text-[0.65rem] font-semibold uppercase
-                       tracking-[0.12em] text-slate-400"
-              >
-                Or continue with
-              </span>
-
-              <div class="h-px flex-1 bg-slate-200"></div>
-            </div>
-
-            <!-- Social / Development OIDC and External Providers -->
-            @if (
-              socialOidcProviders().length > 0 ||
-              providers().externalProviders.length > 0
-            ) {
-              <div class="mt-3 grid grid-cols-2 gap-2">
-
-                @for (sso of socialOidcProviders(); track sso.key) {
-                  <button
-                    type="button"
-                    (click)="startOidcAuth(sso.key)"
-                    class="flex min-w-0 items-center justify-center gap-2
-                           rounded-xl border border-border bg-white
-                           px-2 py-3 text-xs font-semibold text-slate-600
-                           transition hover:border-slate-300 hover:bg-slate-50
-                           sm:text-sm"
-                  >
-
-                    @switch (sso.key) {
-                      @case ('google') {
-                        <svg
-                          viewBox="0 0 24 24"
-                          class="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        >
-                          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                        </svg>
-                      }
-
-                      @case ('gitlab') {
-                        <svg
-                          viewBox="0 0 24 24"
-                          class="h-4 w-4 shrink-0 text-[#FC6D26]"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path d="M22.65 14.39 12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51a.42.42 0 0 1 .82 0l2.44 7.51h8.06l2.44-7.51a.42.42 0 0 1 .82 0l2.44 7.51 1.22 3.78a.84.84 0 0 1-.3.94Z"/>
-                        </svg>
-                      }
-
-                      @case ('github') {
-                        <svg
-                          viewBox="0 0 24 24"
-                          class="h-4 w-4 shrink-0 text-slate-800"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.49.5.092.682-.217.682-.48 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.342-3.369-1.342-.455-1.155-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.091-.646.35-1.087.636-1.337-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.684-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.564 9.564 0 0 1 12 6.845a9.56 9.56 0 0 1 2.504.337c1.909-1.294 2.748-1.025 2.748-1.025.546 1.377.203 2.394.1 2.647.64.7 1.028 1.593 1.028 2.684 0 3.842-2.339 4.687-4.566 4.936.359.31.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .265.18.576.688.478A10.001 10.001 0 0 0 22 12c0-5.523-4.477-10-10-10Z"/>
-                        </svg>
-                      }
-
-                      @case ('entra') {
-                        <svg
-                          viewBox="0 0 24 24"
-                          class="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        >
-                          <path fill="#F25022" d="M2 2h9.5v9.5H2z"/>
-                          <path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"/>
-                          <path fill="#00A4EF" d="M2 12.5h9.5V22H2z"/>
-                          <path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"/>
-                        </svg>
-                      }
-
-                      @default {
-                        <span class="h-2 w-2 shrink-0 rounded-full bg-primary"></span>
-                      }
-                    }
-
-                    <span class="truncate">{{ sso.displayName }}</span>
-                  </button>
-                }
-
-                <!-- Other External Providers -->
-                @for (ext of providers().externalProviders; track ext.key) {
-                  <button
-                    type="button"
-                    (click)="toggleExternalProvider(ext.key)"
-                    class="flex min-w-0 items-center justify-center gap-2
-                           rounded-xl border border-border bg-white
-                           px-2 py-3 text-xs font-semibold text-slate-600
-                           transition hover:border-slate-300 hover:bg-slate-50
-                           sm:text-sm"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      class="h-4 w-4 shrink-0 text-amber-500"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M4.5 17.5 7.4 3.6c.2-.8 1.3-.9 1.6-.2l2.6 5.1 2.2-4.2c.3-.7 1.3-.7 1.6 0l4.1 13.2-7.5 4.3-7.5-4.3Z"/>
-                    </svg>
-
-                    <span class="truncate">{{ ext.displayName }}</span>
-                  </button>
-                }
-
-              </div>
-            }
-
-          </div>
-        }
-
-
-        <!-- Firebase Authentication -->
-        @if (showFirebasePanel()) {
-          <form
-            [formGroup]="firebaseForm"
-            (ngSubmit)="submitFirebaseToken()"
-            class="mt-5 space-y-3 rounded-xl border border-border
-                   bg-slate-50 p-4"
-          >
-
-            <div class="flex items-center justify-between gap-3">
-              <span
-                class="text-xs font-bold uppercase tracking-wider text-primary"
-              >
-                Firebase authentication
-              </span>
-
-              <button
-                type="button"
-                (click)="showFirebasePanel.set(false)"
-                class="text-xs font-medium text-slate-500 transition
-                       hover:text-slate-900"
-              >
-                Close
-              </button>
-            </div>
-
-            <input
-              type="text"
-              formControlName="idToken"
-              placeholder="Paste Firebase ID token"
-              class="w-full rounded-xl border border-border bg-white
-                     px-3.5 py-2.5 text-xs text-slate-800 outline-hidden
-                     transition focus:border-primary focus:ring-2
-                     focus:ring-primary/15"
-            />
-
-            @if (mode() === 'register') {
-              <input
-                type="text"
-                formControlName="organizationName"
-                placeholder="Company / Organization name"
-                class="w-full rounded-xl border border-border bg-white
-                       px-3.5 py-2.5 text-xs text-slate-800 outline-hidden
-                       transition focus:border-primary focus:ring-2
-                       focus:ring-primary/15"
-              />
-            }
-
-            <button
-              type="submit"
-              [disabled]="loading()"
-              class="w-full rounded-xl bg-primary px-3 py-2.5 text-xs
-                     font-bold text-white transition hover:bg-primary-hover
-                     disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {{
-                mode() === 'register'
-                  ? 'Register with Firebase'
-                  : 'Continue with Firebase'
-              }}
-            </button>
-
-          </form>
-        }
-
-      }
 
     </section>
 

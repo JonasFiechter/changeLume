@@ -17,7 +17,6 @@ from models.auth import (
 )
 from services.database import SessionLocal, get_db
 from services.sesssions import (
-    generate_csrf_token,
     generate_session_token,
     hash_session_token,
 )
@@ -31,7 +30,6 @@ MOCK_ORG_ID = "00000000-0000-0000-0000-000000000010"
 SESSION_DURATION = timedelta(hours=12)
 
 SESSION_COOKIE_NAME = "changelume_session"
-CSRF_COOKIE_NAME = "changelume_csrf"
 
 
 def seed_mock_user(email: str) -> None:
@@ -95,26 +93,12 @@ def sign_in(
         db.rollback()
         raise
 
-    # Generate CSRF token.
-    csrf_token = generate_csrf_token()
-
-    # Authentication cookie: inaccessible to JavaScript.
+    secure_cookie = request.url.scheme == "https"
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
-        secure=True,
-        samesite="lax",
-        path="/",
-        max_age=int(SESSION_DURATION.total_seconds()),
-    )
-
-    # CSRF cookie: readable by Angular.
-    response.set_cookie(
-        key=CSRF_COOKIE_NAME,
-        value=csrf_token,
-        httponly=False,
-        secure=True,
+        secure=secure_cookie,
         samesite="lax",
         path="/",
         max_age=int(SESSION_DURATION.total_seconds()),
@@ -139,7 +123,6 @@ def sign_in(
 
     return AuthSuccessResponse(
         user=mock_user,
-        csrfToken=csrf_token,
     )
 
 
@@ -153,55 +136,119 @@ def register_account(payload: RegisterRequest) -> RegisterResponse:
 
 
 @router.post("/refresh", response_model=AuthSuccessResponse)
-def refresh_session(request: Request) -> AuthSuccessResponse:
-    # TODO: Rotate refresh token and issue new access token
-    print(request.headers)
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Session refresh is not implemented yet.",
+def refresh_session(
+    request: Request, response: Response, db: DBSession = Depends(get_db)
+) -> AuthSuccessResponse:
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    if not token:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    session = db.query(UserSession).filter_by(token_hash=hash_session_token(token)).first()
+    now = datetime.now(UTC)
+    if session is None or session.revoked_at is not None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    session.expires_at = now + SESSION_DURATION
+    session.last_used_at = now
+    db.commit()
+    user = db.get(User, session.user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    response.set_cookie(
+        SESSION_COOKIE_NAME,
+        token,
+        httponly=True,
+        secure=request.url.scheme == "https",
+        samesite="lax",
+        path="/",
+        max_age=int(SESSION_DURATION.total_seconds()),
     )
+    return AuthSuccessResponse(user=profile_for(user))
 
 
 @router.post("/logout", response_model=MessageResponse)
-def logout() -> MessageResponse:
-    # TODO: Revoke current session and clear auth cookies
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Logout is not implemented yet.",
-    )
+def logout(
+    request: Request, response: Response, db: DBSession = Depends(get_db)
+) -> MessageResponse:
+    session = current_session(request, db)
+    session.revoked_at = datetime.now(UTC)
+    db.commit()
+    response.delete_cookie(SESSION_COOKIE_NAME, path="/")
+    return MessageResponse(detail="Signed out.")
 
 
 @router.post("/logout-all", response_model=MessageResponse)
-def logout_all() -> MessageResponse:
-    # TODO: Revoke all active sessions for the authenticated user
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Logout-all is not implemented yet.",
+def logout_all(
+    request: Request, response: Response, db: DBSession = Depends(get_db)
+) -> MessageResponse:
+    db.query(UserSession).filter_by(user_id=request.state.user_id, revoked_at=None).update(
+        {"revoked_at": datetime.now(UTC)}
     )
+    db.commit()
+    response.delete_cookie(SESSION_COOKIE_NAME, path="/")
+    return MessageResponse(detail="Signed out of all sessions.")
 
 
 @router.get("/me", response_model=UserProfile)
-def get_current_user_profile() -> UserProfile:
-    # TODO: Resolve authenticated user from validated JWT / session context
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Authenticated user lookup is not implemented yet.",
-    )
+def get_current_user_profile(request: Request, db: DBSession = Depends(get_db)) -> UserProfile:
+    user = db.get(User, request.state.user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    return profile_for(user)
 
 
 @router.get("/sessions", response_model=list[SessionItem])
-def list_sessions() -> list[SessionItem]:
-    # TODO: List active sessions for the authenticated user
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Session listing is not implemented yet.",
-    )
+def list_sessions(request: Request, db: DBSession = Depends(get_db)) -> list[SessionItem]:
+    sessions = db.query(UserSession).filter_by(user_id=request.state.user_id, revoked_at=None).all()
+    return [
+        SessionItem(
+            id=s.id,
+            authMethod="pwd",
+            userAgent=s.user_agent,
+            ipAddress=s.ip_address,
+            createdAt=s.created_at,
+            lastUsedAt=s.last_used_at or s.created_at,
+            expiresAt=s.expires_at,
+            isCurrent=s.id == request.state.session_id,
+        )
+        for s in sessions
+    ]
 
 
 @router.delete("/sessions/{session_id}", response_model=MessageResponse)
-def revoke_session(session_id: str) -> MessageResponse:
-    # TODO: Revoke the specified session owned by the authenticated user
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Session revocation is not implemented yet.",
+def revoke_session(
+    session_id: str, request: Request, db: DBSession = Depends(get_db)
+) -> MessageResponse:
+    session = (
+        db.query(UserSession)
+        .filter_by(id=session_id, user_id=request.state.user_id, revoked_at=None)
+        .first()
+    )
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found.")
+    session.revoked_at = datetime.now(UTC)
+    db.commit()
+    return MessageResponse(detail="Session revoked.")
+
+
+def current_session(request: Request, db: DBSession) -> UserSession:
+    session = db.query(UserSession).filter_by(id=request.state.session_id).first()
+    if session is None:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    return session
+
+
+def profile_for(user: User) -> UserProfile:
+    return UserProfile(
+        id=user.id,
+        email=user.email,
+        fullName=user.full_name,
+        isVerified=user.is_verified,
+        linkedProviders=[],
+        organization=OrganizationSummary(
+            id=MOCK_ORG_ID,
+            name="changeLume Demo",
+            slug="changelume-demo",
+            role="owner",
+            ssoEnforced=False,
+        ),
+        authMethods=["pwd"],
     )
