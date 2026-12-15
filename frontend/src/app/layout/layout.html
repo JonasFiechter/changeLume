@@ -1,0 +1,279 @@
+<div class="min-h-screen bg-light flex flex-row text-slate-700">
+
+  <!-- Sidebar -->
+  <aside
+    class="group/sidebar inset-y-0 left-0 z-50 flex w-20
+           flex-col overflow-x-hidden overflow-y-auto bg-primary py-5
+           shadow-xl shadow-slate-900/10
+           transition-[width] duration-300 ease-in-out
+           hover:w-[260px] focus-within:w-64 shrink-0 sticky top-0 h-screen"
+    aria-label="Main navigation"
+  >
+
+    <!-- Brand -->
+    <a
+      routerLink="/"
+      class="mb-8 flex h-11 shrink-0 items-center gap-3 px-4"
+      aria-label="changeLume home"
+    >
+      <span
+        class="grid h-10 w-10 shrink-0 place-items-center rounded-xl
+               bg-white/15 font-heading text-2xl font-bold text-white"
+      >
+        L
+      </span>
+
+      <span
+        class="w-0 overflow-hidden whitespace-nowrap font-heading
+               text-xl font-bold tracking-tight text-white
+               opacity-0 transition-all duration-300
+               group-hover/sidebar:w-36 group-hover/sidebar:opacity-100
+               group-focus-within/sidebar:w-36 group-focus-within/sidebar:opacity-100"
+      >
+        changeLume
+      </span>
+    </a>
+
+		<!-- User role tag -->
+		<div class="opacity-0 transition-opacity duration-200 h-6 w-full
+			flex justify-center mb-8
+			group-hover/sidebar:opacity-100
+			group-hover/sidebar:delay-300
+			group-focus-within/sidebar:opacity-100
+			group-focus-within/sidebar:delay-300
+		">
+			@if (authService.user()?.organization; as org) {
+				<span class="rounded-full overflow-hidden bg-primary-hover-dark px-3.5 py-1 text-xs font-semibold text-secondary">
+					{{ org.name }} · {{ org.role }}
+				</span>
+			}
+		</div>
+
+    <!-- Workspace Navigation -->
+    <nav class="flex flex-1 flex-col px-3">
+
+      <!-- Section title -->
+      <p
+        class="mb-3 h-4 overflow-hidden whitespace-nowrap px-3
+               text-[10px] font-bold uppercase tracking-[0.15em]
+               text-white/45 opacity-0 transition-opacity duration-200
+               group-hover/sidebar:opacity-100
+               group-focus-within/sidebar:opacity-100"
+      >
+        Workspace
+      </p>
+
+      <ul class="space-y-1">
+
+        <!-- Overview -->
+        <li>
+					<app-sidebar-button title="Overview" route="/overview">
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								class="h-5 w-5 shrink-0"
+							>
+								<rect x="3" y="3" width="7" height="7" rx="1.5"/>
+								<rect x="14" y="3" width="7" height="7" rx="1.5"/>
+								<rect x="3" y="14" width="7" height="7" rx="1.5"/>
+								<rect x="14" y="14" width="7" height="7" rx="1.5"/>
+							</svg>
+						</ng-template>
+					</app-sidebar-button>
+        </li>
+
+				<!-- Dashboard -->
+				<li>
+					<app-sidebar-button title="Dashboard">
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								class="h-5 w-5 shrink-0"
+							>
+								<rect x="3" y="3" width="18" height="14" rx="2" />
+								<path d="M8 21h8" />
+								<path d="M12 17v4" />
+								<path d="m7 13 3-3 3 2 4-5" />
+							</svg>
+						</ng-template>
+					</app-sidebar-button>
+				</li>
+
+        <!-- Changes -->
+        <li>
+					<app-sidebar-button title="Changes">
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								class="h-5 w-5 shrink-0"
+							>
+								<path stroke-linecap="round" stroke-linejoin="round"
+											d="M8 6h13M8 12h13M8 18h13"/>
+								<path stroke-linecap="round" stroke-linejoin="round"
+											d="M3 6h.01M3 12h.01M3 18h.01"/>
+							</svg>
+						</ng-template>
+					</app-sidebar-button>
+        </li>
+
+
+        <!-- Work Orders -->
+				<li>
+					<app-sidebar-button title="Work Orders">
+
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								class="h-5 w-5 shrink-0"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M9 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"
+								/>
+
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									d="M9 3h6v4H9zM7 12h10M7 16h7"
+								/>
+							</svg>
+						</ng-template>
+
+					</app-sidebar-button>
+				</li>
+
+
+        <!-- Templates -->
+				<li>
+					<app-sidebar-button title="Templates">
+
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								class="h-5 w-5 shrink-0"
+							>
+								<path stroke-linecap="round" stroke-linejoin="round"
+											d="M4 4h7v7H4zM14 4h6v7h-6zM4 14h7v6H4zM14 14h6v6h-6z"/>
+							</svg>
+						</ng-template>
+
+					</app-sidebar-button>
+				</li>
+
+        <!-- History -->
+				<li>
+					<app-sidebar-button title="History">
+
+						<ng-template #sidebarIcon>
+							<svg
+								xmlns="http://www.w3.org/2000/svg"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.7"
+								class="h-5 w-5 shrink-0"
+							>
+								<path stroke-linecap="round" stroke-linejoin="round"
+											d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/>
+								<path stroke-linecap="round" stroke-linejoin="round"
+											d="M3 3v5h5M12 7v5l3 2"/>
+							</svg>
+						</ng-template>
+
+					</app-sidebar-button>
+				</li>
+      </ul>
+
+
+      <!-- Administration -->
+      <div class="mt-8">
+
+        <p
+          class="mb-3 h-4 overflow-hidden whitespace-nowrap px-3
+                 text-[10px] font-bold uppercase tracking-[0.15em]
+                 text-white/45 opacity-0 transition-opacity duration-200
+                 group-hover/sidebar:opacity-100
+                 group-focus-within/sidebar:opacity-100"
+        >
+          Administration
+        </p>
+
+        <ul class="space-y-1">
+					<li>
+						<app-sidebar-button title="Organizations">
+
+							<ng-template #sidebarIcon>
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="1.7"
+									class="h-5 w-5 shrink-0"
+								>
+									<path stroke-linecap="round" stroke-linejoin="round"
+												d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/>
+								</svg>
+							</ng-template>
+
+						</app-sidebar-button>
+					</li>
+        </ul>
+
+      </div>
+
+    </nav>
+
+    <!-- Bottom Navigation -->
+    <div class="mt-auto border-t border-white/15 px-3 pt-4">
+		
+			<!-- My Account -->
+			<app-sidebar-button title="My Account" route="/me/account">
+				<ng-template #sidebarIcon>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.7"
+						class="h-5 w-5 shrink-0"
+					>
+						<circle cx="12" cy="8" r="4"/>
+						<path stroke-linecap="round" stroke-linejoin="round"
+									d="M5 21a7 7 0 0 1 14 0"/>
+					</svg>
+				</ng-template>
+			</app-sidebar-button>
+
+    </div>
+
+  </aside>
+
+  <main class="mx-auto max-w-7xl px-6 py-10 overflow-auto">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+

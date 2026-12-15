@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { AuthPage } from './features/auth/auth-page';
-import { DashboardPage } from './features/dashboard/dashboard-page';
+import { AccountDashboard } from './features/account-dashboard/account-dashboard';
 import { LandingPage } from './features/landing/landing-page';
+import { Layout } from './layout/layout';
+import { Overview } from './features/overview/overview';
 
 export const routes: Routes = [
   {
@@ -10,6 +12,8 @@ export const routes: Routes = [
     component: LandingPage,
     title: 'changeLume',
   },
+
+  // Public routes
   {
     path: 'login',
     component: AuthPage,
@@ -23,14 +27,30 @@ export const routes: Routes = [
     data: { initialMode: 'register' },
     title: 'Create account - changeLume',
   },
+  // Protected routes
   {
-    path: 'dashboard',
-    component: DashboardPage,
-    canActivate: [authGuard],
-    title: 'Dashboard - changeLume',
+    path: '',
+    component: Layout,
+    canActivate:[authGuard],
+    children: [
+      {
+        path: 'me/account',
+        component: AccountDashboard,
+        title: 'Account - changeLume',
+      },
+      // Future screens:
+      { path: 'overview', component: Overview },
+      // { path: 'dashboard', component: Dashboard },
+      // { path: 'changes', component: ChangesList },
+      // { path: 'changes/:id', component: ChangeDetails },
+      // { path: 'work-orders', component: WorkOrderList },
+      // { path: 'templates', component: TemplateList },
+      // { path: 'history', component: ChangesHistory },
+      // { path: 'organizations', component: OrganizationManagement },
+    ]
   },
   {
     path: '**',
-    redirectTo: '',
+    redirectTo: 'me/account',
   },
 ];

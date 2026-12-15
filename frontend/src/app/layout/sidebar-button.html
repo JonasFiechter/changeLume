@@ -1,0 +1,54 @@
+
+<!-- Reusable content shared by both states -->
+<ng-template #itemContent>
+  <ng-container [ngTemplateOutlet]="iconTemplate() ?? null" />
+
+  <span
+    class="w-0 overflow-hidden whitespace-nowrap opacity-0
+           transition-all duration-300
+           group-hover/sidebar:w-40 group-hover/sidebar:opacity-100
+           group-focus-within/sidebar:w-40
+           group-focus-within/sidebar:opacity-100"
+  >
+    {{ title() }}
+  </span>
+</ng-template>
+
+<!-- Enabled navigation item -->
+@if (route(); as destination) {
+  <a
+    [routerLink]="destination"
+    routerLinkActive
+    #activeLink="routerLinkActive"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    [title]="title()"
+    [class.text-primary]="activeLink.isActive"
+    [class.text-light]="!activeLink.isActive"
+    [class.bg-background]="activeLink.isActive"
+    class="flex h-11 items-center justify-center gap-0 rounded-xl px-3
+           text-sm font-medium transition-all duration-300
+           hover:bg-primary-hover-bright hover:text-white
+           group-hover/sidebar:justify-start group-hover/sidebar:gap-3
+           group-focus-within/sidebar:justify-start
+           group-focus-within/sidebar:gap-3"
+  >
+    <ng-container [ngTemplateOutlet]="itemContent" />
+  </a>
+}
+
+<!-- Disabled navigation item -->
+@else {
+  <span
+    [title]="title() + ' — coming soon'"
+    aria-disabled="true"
+    class="flex h-11 cursor-not-allowed items-center justify-center gap-0
+           rounded-xl px-3 text-sm font-medium text-white/45
+           transition-all duration-300
+           group-hover/sidebar:justify-start group-hover/sidebar:gap-3
+           group-focus-within/sidebar:justify-start
+           group-focus-within/sidebar:gap-3"
+  >
+    <ng-container [ngTemplateOutlet]="itemContent" />
+  </span>
+}

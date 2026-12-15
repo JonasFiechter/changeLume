@@ -1,15 +1,15 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { SessionItem } from '../auth/auth.models';
 import { AuthService } from '../auth/auth.service';
 
 @Component({
-  selector: 'app-dashboard-page',
-  imports: [CommonModule, RouterLink, DatePipe],
-  templateUrl: './dashboard-page.html',
+  selector: 'app-account-dashboard',
+  imports: [CommonModule, DatePipe],
+  templateUrl: './account-dashboard.html',
 })
-export class DashboardPage implements OnInit {
+export class AccountDashboard implements OnInit {
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
