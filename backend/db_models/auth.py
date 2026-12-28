@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
     ForeignKey,
     Index,
@@ -37,7 +38,6 @@ class Session(Database):
     )
 
     # SHA-256 hash of the opaque session token.
-    # Never store the original token in the database.
     token_hash: Mapped[str] = mapped_column(
         String(64),
         nullable=False,
@@ -72,7 +72,27 @@ class Session(Database):
         nullable=True,
     )
 
+    auth_method: Mapped[str] = mapped_column(String(25), nullable=False)
+
     user_agent: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
+    )
+
+
+"""Persisted user account model."""
+
+
+class User(Database):
+    """A user account, corresponding to the API's UserProfile shape."""
+
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
+    full_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
     )

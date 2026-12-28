@@ -22,8 +22,6 @@ export class AuthPage implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly showPassword = signal(false);
 
-  private redirectTarget = '/dashboard';
-
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
@@ -39,11 +37,6 @@ export class AuthPage implements OnInit {
   ngOnInit(): void {
     if (this.route.snapshot.data['initialMode'] === 'register') {
       this.mode.set('register');
-    }
-
-    const redirect = this.route.snapshot.queryParamMap.get('redirect');
-    if (redirect?.startsWith('/') && !redirect.startsWith('//')) {
-      this.redirectTarget = redirect;
     }
   }
 
@@ -67,9 +60,23 @@ export class AuthPage implements OnInit {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigateByUrl(this.redirectTarget);
+
+        const rawNext = this.route.snapshot.queryParamMap.get('next');
+        const nextUrl =
+          rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//')
+            ? rawNext
+            : '/overview';
+            
+        this.router.navigateByUrl(nextUrl).then((navigated) => {
+          console.log('Navigation succeeded?', navigated);
+        }).catch((err) => {
+          console.error('Navigation error:', err);
+        });
       },
-      error: (error: unknown) => this.showError(error, 'Unable to sign in. Check your credentials.'),
+      error: () => {
+        this.loading.set(false);
+        this.errorMessage.set('Unable to sign in. Check your credentials.');
+      },
     });
   }
 
@@ -84,7 +91,7 @@ export class AuthPage implements OnInit {
     this.authService.register(this.registerForm.getRawValue()).subscribe({
       next: () => {
         this.loading.set(false);
-        void this.router.navigateByUrl(this.redirectTarget);
+        void this.router.navigateByUrl('/auth/login');
       },
       error: (error: unknown) => this.showError(error, 'Unable to create workspace account.'),
     });

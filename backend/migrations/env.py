@@ -6,6 +6,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+from db_models import *  # noqa: F403
 from services import Database as Base
 
 config = context.config

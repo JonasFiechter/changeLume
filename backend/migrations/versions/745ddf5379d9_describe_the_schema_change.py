@@ -1,8 +1,8 @@
-"""create initial schema
+"""describe the schema change
 
-Revision ID: 0e0b86e5fc07
-Revises:
-Create Date: 2026-12-13 17:13:43.019471
+Revision ID: 745ddf5379d9
+Revises: 09b0d16732e9
+Create Date: 2026-12-16 12:00:35.139623
 """
 
 from collections.abc import Sequence
@@ -10,8 +10,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0e0b86e5fc07"
-down_revision: str | None = None
+revision: str = "745ddf5379d9"
+down_revision: str | None = "09b0d16732e9"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
@@ -24,6 +24,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(length=320), nullable=False),
         sa.Column("full_name", sa.String(length=150), nullable=False),
         sa.Column("is_verified", sa.Boolean(), nullable=False),
+        sa.Column("password_hash", sa.String(length=255), nullable=True),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -48,6 +49,7 @@ def upgrade() -> None:
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("revoked_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("ip_address", sa.String(length=45), nullable=True),
+        sa.Column("auth_method", sa.String(length=25), nullable=False),
         sa.Column("user_agent", sa.Text(), nullable=True),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),

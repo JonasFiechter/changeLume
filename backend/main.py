@@ -17,10 +17,5 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-app.include_router(health_router, prefix="/api/v1")
-app.include_router(auth_router, prefix="/api/v1")
-
-
-@app.get("/")
-def read_root() -> dict[str, str]:
-    return {"service": "changeLume", "status": "running"}
+app.include_router(health_router, prefix="/api")
+app.include_router(auth_router, prefix="/api")

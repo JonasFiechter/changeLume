@@ -138,6 +138,9 @@ celerybeat.pid
 *.aof
 *.pid
 
+# SQlite
+*.db
+
 # RabbitMQ
 mnesia/
 rabbitmq/

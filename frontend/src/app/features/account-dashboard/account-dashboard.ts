@@ -23,8 +23,12 @@ export class AccountDashboard implements OnInit {
 
   loadSessions(): void {
     this.authService.listSessions().subscribe({
-      next: (items) => this.sessions.set(items),
-      error: () => undefined,
+      next: (items) => {
+        this.sessions.set(items);
+      },
+      error: (error) => {
+        this.errorMessage.set('Failed to load sessions: ' + error);
+      },
     });
   }
 
@@ -32,6 +36,7 @@ export class AccountDashboard implements OnInit {
     this.busy.set(true);
     this.authService.revokeSession(sessionId).subscribe({
       next: () => {
+        console.log('Pressed revoke with', sessionId, isCurrent)
         this.busy.set(false);
         if (isCurrent) {
           this.authService.clearLocalSession();
@@ -43,16 +48,6 @@ export class AccountDashboard implements OnInit {
       error: () => {
         this.busy.set(false);
         this.errorMessage.set('Could not revoke session.');
-      },
-    });
-  }
-
-  signOut(): void {
-    this.authService.logout().subscribe({
-      next: () => void this.router.navigate(['/login']),
-      error: () => {
-        this.authService.clearLocalSession();
-        void this.router.navigate(['/login']);
       },
     });
   }

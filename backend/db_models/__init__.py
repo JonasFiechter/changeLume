@@ -1,6 +1,5 @@
 """SQLAlchemy database models."""
 
-from .session import Session
-from .user import User
+from .auth import Session, User
 
 __all__ = ["User", "Session"]

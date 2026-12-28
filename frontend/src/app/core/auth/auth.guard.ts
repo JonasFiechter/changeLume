@@ -13,12 +13,13 @@ export const authGuard: CanActivateFn = async (_route, state) => {
   }
 
   const user = await authService.bootstrapSession();
+
   if (user) {
     return true;
   }
 
   return router.createUrlTree(['/login'], {
-    queryParams: { redirect: state.url },
+    queryParams: { next: state.url },
   });
 };
 
@@ -33,7 +34,7 @@ export const guestGuard: CanActivateFn = async () => {
 
   const user = await authService.bootstrapSession();
   if (user) {
-    return router.createUrlTree(['/dashboard']);
+    return router.createUrlTree(['/overview']);
   }
 
   return true;

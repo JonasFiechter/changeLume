@@ -47,10 +47,10 @@ export const routes: Routes = [
       // { path: 'templates', component: TemplateList },
       // { path: 'history', component: ChangesHistory },
       // { path: 'organizations', component: OrganizationManagement },
+      {
+        path: '**',
+        redirectTo: 'me/account',
+      },
     ]
-  },
-  {
-    path: '**',
-    redirectTo: 'me/account',
   },
 ];

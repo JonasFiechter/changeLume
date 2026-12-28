@@ -25,13 +25,13 @@ describe('AuthPage', () => {
 
   afterEach(() => http.verify());
 
-  it('signs in and navigates to the dashboard', () => {
+  it('signs in and navigates to the overview', () => {
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     component.loginForm.setValue({ email: 'alice@example.com', password: 'secret' });
 
     component.submitLogin();
 
-    const request = http.expectOne('/api/v1/auth/login');
+    const request = http.expectOne('/api/auth/login');
     expect(request.request.method).toBe('POST');
     request.flush({
       status: 'authenticated',
@@ -46,18 +46,18 @@ describe('AuthPage', () => {
       },
     });
 
-    expect(navigate).toHaveBeenCalledWith('/dashboard');
+    expect(navigate).toHaveBeenCalledWith('/overview');
   });
 
   it('shows a useful message when login fails', () => {
     component.loginForm.setValue({ email: 'alice@example.com', password: 'bad' });
     component.submitLogin();
 
-    http.expectOne('/api/v1/auth/login').flush(
+    http.expectOne('/api/auth/login').flush(
       { detail: 'Invalid credentials.' },
       { status: 401, statusText: 'Unauthorized' },
     );
 
-    expect(component.errorMessage()).toBe('Invalid credentials.');
+    expect(component.errorMessage()).toBe('Unable to sign in. Check your credentials.');
   });
 });

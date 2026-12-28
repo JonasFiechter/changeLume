@@ -1,13 +1,17 @@
-from datetime import UTC, datetime, timedelta
+import secrets
+from datetime import UTC, datetime
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from sqlalchemy.orm import Session as DBSession
+from fastapi import APIRouter, HTTPException, Request, Response, status
+from sqlalchemy import select, update
 
-from db_models import Session as UserSession
-from db_models import User
-from models.auth import (
-    AuthSuccessResponse,
+import settings
+from db_models import Session as DBSession
+from db_models import User as DBUser
+from models import (
+    ExternalProviders,
     LoginRequest,
+    LoginResponse,
     MessageResponse,
     OrganizationSummary,
     RegisterRequest,
@@ -15,240 +19,235 @@ from models.auth import (
     SessionItem,
     UserProfile,
 )
-from services.database import SessionLocal, get_db
-from services.sesssions import (
-    generate_session_token,
-    hash_session_token,
-)
+from services import PasswordService, SessionLocal
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
 
-MOCK_USER_ID = "00000000-0000-0000-0000-000000000001"
-MOCK_ORG_ID = "00000000-0000-0000-0000-000000000010"
-
-SESSION_DURATION = timedelta(hours=12)
-
-SESSION_COOKIE_NAME = "changelume_session"
-
-
-def seed_mock_user(email: str) -> None:
-    with SessionLocal() as db:
-        existing_user = db.get(User, MOCK_USER_ID)
-
-        if existing_user:
-            print("Mock user already exists.")
-            return
-
-        # Adapt these fields to your actual User model.
-        mock_user = User(id=MOCK_USER_ID, email=email, full_name="Mocked")
-
-        db.add(mock_user)
-        db.commit()
-
-        print(f"Created mock user: {email}")
-
-
-@router.post("/login", response_model=AuthSuccessResponse)
-def sign_in(
+@router.post("/login", response_model=LoginResponse)
+async def sign_in(
     payload: LoginRequest,
     request: Request,
     response: Response,
-    db: DBSession = Depends(get_db),
-) -> AuthSuccessResponse:
+) -> LoginResponse:
 
-    # TODO: Replace with real credential validation.
-    # This currently accepts any credentials and is for development only.
+    crypto_service = PasswordService()
+    user = None
 
-    # Resolve the existing mock user.
-    db_user = db.get(User, MOCK_USER_ID)
+    with SessionLocal.begin() as db:
+        user_stmt = select(DBUser).where(DBUser.email == payload.email)
+        user = db.scalar(user_stmt)
 
-    if db_user is None:
-        try:
-            seed_mock_user(email=payload.email)
-        except Exception as error:
-            print(error)
-            raise error
+        if user is None:
+            raise HTTPException(status_code=401)
 
-    now = datetime.now(UTC)
+        else:
+            if not crypto_service.verify_password(
+                password=payload.password, password_hash=user.password_hash
+            ):
+                raise HTTPException(status_code=401)
 
-    # Generate an opaque authentication token.
-    session_token = generate_session_token()
-    token_hash = hash_session_token(session_token)
+        # Generate an opaque authentication token.
+        session_token = secrets.token_urlsafe(32)
 
-    # Create the persistent session.
-    user_session = UserSession(
-        user_id=MOCK_USER_ID,
-        token_hash=token_hash,
-        expires_at=now + SESSION_DURATION,
-        ip_address=request.client.host if request.client else None,
-        user_agent=request.headers.get("user-agent"),
-    )
+        session = DBSession(
+            user_id=user.id,
+            token_hash=session_token,
+            expires_at=datetime.now(UTC) + settings.SESSION_DURATION,
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent"),
+            auth_method="password",
+        )
 
-    db.add(user_session)
-
-    try:
+        db.add(session)
         db.commit()
-    except Exception:
-        db.rollback()
-        raise
+        db.expunge_all()
 
-    secure_cookie = request.url.scheme == "https"
     response.set_cookie(
-        key=SESSION_COOKIE_NAME,
+        key=settings.SESSION_COOKIE_NAME,
         value=session_token,
         httponly=True,
-        secure=secure_cookie,
+        secure=True,
         samesite="lax",
         path="/",
-        max_age=int(SESSION_DURATION.total_seconds()),
+        max_age=int(settings.SESSION_DURATION.total_seconds()),
     )
 
     # Build the frontend response.
-    mock_user = UserProfile(
-        id=MOCK_USER_ID,
-        email=payload.email,
-        fullName="Mocked User",
-        isVerified=True,
-        linkedProviders=[],
-        organization=OrganizationSummary(
-            id=MOCK_ORG_ID,
-            name="changeLume Demo",
-            slug="changelume-demo",
-            role="owner",
-            ssoEnforced=False,
-        ),
-        authMethods=["pwd"],
-    )
-
-    return AuthSuccessResponse(
-        user=mock_user,
+    return LoginResponse(
+        session=SessionItem(
+            id=session.id,
+            token=session_token,
+            auth_method="pwd",
+            user_id=user.id,
+            user_agent=request.headers.get("user-agent"),
+            ip_address=request.client.host if request.client else None,
+            created_at=datetime.now(),
+            last_used_at=datetime.now(),
+            is_current=True,
+        )
     )
 
 
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
-def register_account(payload: RegisterRequest) -> RegisterResponse:
-    # TODO: Create user + organization, send verification OTP, and return verification_required
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="TODO: Account registration is not implemented yet.",
-    )
+async def register_account(payload: RegisterRequest) -> RegisterResponse:
+    with SessionLocal.begin() as db:
+        # Verify unique constraints
+        user_stmt = select(DBUser).where(DBUser.email == payload.email)
+        existing_user = db.scalar(statement=user_stmt)
+
+        if existing_user:
+            raise HTTPException(409, f"User with e-mail {payload.email} already exists.")
+
+        user = DBUser(
+            id=str(uuid4()),
+            full_name=payload.full_name,
+            email=payload.email,
+            password_hash=PasswordService.hash_password(payload.password),
+            created_at=datetime.now(UTC),
+        )
+        db.add(user)
+
+    return RegisterResponse(detail="User created.")
 
 
-@router.post("/refresh", response_model=AuthSuccessResponse)
-def refresh_session(
-    request: Request, response: Response, db: DBSession = Depends(get_db)
-) -> AuthSuccessResponse:
-    token = request.cookies.get(SESSION_COOKIE_NAME)
+@router.post("/refresh", response_model=LoginResponse)
+async def refresh_session(request: Request, response: Response) -> LoginResponse:
+    token = request.cookies.get(settings.SESSION_COOKIE_NAME)
+    user = None
+    now = datetime.now(UTC)
+
     if not token:
         raise HTTPException(status_code=401, detail="Authentication required.")
-    session = db.query(UserSession).filter_by(token_hash=hash_session_token(token)).first()
-    now = datetime.now(UTC)
-    if session is None or session.revoked_at is not None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    session.expires_at = now + SESSION_DURATION
-    session.last_used_at = now
-    db.commit()
-    user = db.get(User, session.user_id)
-    if user is None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
+
+    with SessionLocal.begin() as db:
+        auth_session = db.query(DBSession).filter_by(token=token).first()
+
+        if not auth_session or auth_session.revoked_at is not None:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+
+        user = db.get(DBUser, auth_session.user_id)
+
+        if user is None:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+
+        auth_session.expires_at = now + settings.SESSION_DURATION
+        auth_session.last_used_at = now
+
     response.set_cookie(
-        SESSION_COOKIE_NAME,
+        settings.SESSION_COOKIE_NAME,
         token,
         httponly=True,
         secure=request.url.scheme == "https",
         samesite="lax",
         path="/",
-        max_age=int(SESSION_DURATION.total_seconds()),
+        max_age=int(settings.SESSION_DURATION.total_seconds()),
     )
-    return AuthSuccessResponse(user=profile_for(user))
+    return LoginResponse(
+        session=SessionItem(
+            id=auth_session.id,
+            token=token,
+            auth_method=auth_session.auth_method,
+            created_at=auth_session.created_at,
+            user_agent=request.headers.get("user-agent"),
+            is_current=True,
+            ip_address=auth_session.ip_address,
+            last_used_at=now,
+            user_id=user.id,
+        )
+    )
+
+
+@router.delete("/sessions/{session_id}", response_model=MessageResponse)
+async def revoke(request: Request, response: Response, session_id: str) -> MessageResponse:
+
+    with SessionLocal.begin() as db:
+        stmt = (
+            update(DBSession).where(DBSession.id == session_id).values(revoked_at=datetime.now(UTC))
+        )
+        result = db.execute(stmt)
+
+        if not result.rowcount:  # type: ignore
+            raise HTTPException(404, "Session not found.")
+
+    return MessageResponse(detail="Signed out.")
 
 
 @router.post("/logout", response_model=MessageResponse)
-def logout(
-    request: Request, response: Response, db: DBSession = Depends(get_db)
-) -> MessageResponse:
-    session = current_session(request, db)
-    session.revoked_at = datetime.now(UTC)
-    db.commit()
-    response.delete_cookie(SESSION_COOKIE_NAME, path="/")
+async def logout(request: Request, response: Response) -> MessageResponse:
+
+    with SessionLocal.begin() as db:
+        stmt = select(DBSession).where(DBSession.id == request.state.auth_session.id)
+        auth_session = db.scalar(stmt)
+
+        if not auth_session:
+            raise HTTPException(401, "Unauthorized")
+
+        auth_session.revoked_at = datetime.now(UTC)
+
+    response.delete_cookie(settings.SESSION_COOKIE_NAME, path="/")
+
     return MessageResponse(detail="Signed out.")
 
 
 @router.post("/logout-all", response_model=MessageResponse)
-def logout_all(
-    request: Request, response: Response, db: DBSession = Depends(get_db)
-) -> MessageResponse:
-    db.query(UserSession).filter_by(user_id=request.state.user_id, revoked_at=None).update(
-        {"revoked_at": datetime.now(UTC)}
-    )
-    db.commit()
-    response.delete_cookie(SESSION_COOKIE_NAME, path="/")
+async def logout_all(request: Request, response: Response) -> MessageResponse:
+    with SessionLocal.begin() as db:
+        stmt = (
+            update(DBSession)
+            .where(DBSession.user_id == request.state.user_id, DBSession.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(UTC))
+        )
+        db.execute(stmt)
+
+    response.delete_cookie(settings.SESSION_COOKIE_NAME, path="/")
     return MessageResponse(detail="Signed out of all sessions.")
 
 
 @router.get("/me", response_model=UserProfile)
-def get_current_user_profile(request: Request, db: DBSession = Depends(get_db)) -> UserProfile:
-    user = db.get(User, request.state.user_id)
+async def get_current_user_profile(request: Request) -> UserProfile:
+    user = None
+    user_id = request.state.user_id
+
+    with SessionLocal.begin() as db:
+        stmt = select(DBUser).where(DBUser.id == user_id)
+        user = db.scalar(stmt)
+
     if user is None:
         raise HTTPException(status_code=401, detail="Authentication required.")
-    return profile_for(user)
 
-
-@router.get("/sessions", response_model=list[SessionItem])
-def list_sessions(request: Request, db: DBSession = Depends(get_db)) -> list[SessionItem]:
-    sessions = db.query(UserSession).filter_by(user_id=request.state.user_id, revoked_at=None).all()
-    return [
-        SessionItem(
-            id=s.id,
-            authMethod="pwd",
-            userAgent=s.user_agent,
-            ipAddress=s.ip_address,
-            createdAt=s.created_at,
-            lastUsedAt=s.last_used_at or s.created_at,
-            expiresAt=s.expires_at,
-            isCurrent=s.id == request.state.session_id,
-        )
-        for s in sessions
-    ]
-
-
-@router.delete("/sessions/{session_id}", response_model=MessageResponse)
-def revoke_session(
-    session_id: str, request: Request, db: DBSession = Depends(get_db)
-) -> MessageResponse:
-    session = (
-        db.query(UserSession)
-        .filter_by(id=session_id, user_id=request.state.user_id, revoked_at=None)
-        .first()
-    )
-    if session is None:
-        raise HTTPException(status_code=404, detail="Session not found.")
-    session.revoked_at = datetime.now(UTC)
-    db.commit()
-    return MessageResponse(detail="Session revoked.")
-
-
-def current_session(request: Request, db: DBSession) -> UserSession:
-    session = db.query(UserSession).filter_by(id=request.state.session_id).first()
-    if session is None:
-        raise HTTPException(status_code=401, detail="Authentication required.")
-    return session
-
-
-def profile_for(user: User) -> UserProfile:
     return UserProfile(
         id=user.id,
         email=user.email,
-        fullName=user.full_name,
-        isVerified=user.is_verified,
-        linkedProviders=[],
+        full_name=user.full_name,
+        is_verified=user.is_verified,
+        linked_providers=[ExternalProviders.GOOGLE],
         organization=OrganizationSummary(
-            id=MOCK_ORG_ID,
-            name="changeLume Demo",
-            slug="changelume-demo",
-            role="owner",
-            ssoEnforced=False,
+            id="123", name="MockedOrg", slug="Not sure what is this", role="admin"
         ),
-        authMethods=["pwd"],
     )
+
+
+@router.get("/sessions", response_model=list[SessionItem])
+async def list_sessions(request: Request) -> list[SessionItem]:
+
+    with SessionLocal.begin() as db:
+        stmt = select(DBSession).where(
+            DBSession.user_id == request.state.user_id, DBSession.revoked_at.is_(None)
+        )
+        sessions = db.scalars(stmt).fetchall()
+
+    return [
+        SessionItem(
+            id=s.id,
+            token=s.token_hash,
+            auth_method=s.auth_method,
+            user_agent=s.user_agent,
+            ip_address=s.ip_address,
+            created_at=s.created_at,
+            last_used_at=s.last_used_at or s.created_at,
+            is_current=s.id == request.state.session_id,
+            user_id=s.user_id,
+        )
+        for s in sessions
+    ]

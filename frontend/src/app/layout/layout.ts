@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../features/auth/auth.service';
 import { SidebarButton } from './sidebar-button';
 
 @Component({
-  imports: [RouterLink, RouterOutlet, SidebarButton, RouterLinkActive],
+  imports: [RouterLink, RouterOutlet, SidebarButton],
   selector: 'app-layout',
   styleUrl: './layout.scss',
   templateUrl: './layout.html',

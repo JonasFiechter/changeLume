@@ -1,6 +1,5 @@
 from .auth import (
-    AuthSuccessResponse,
-    EmailVerificationRequiredResponse,
+    ExternalProviders,
     HealthResponse,
     LoginRequest,
     LoginResponse,
@@ -13,8 +12,7 @@ from .auth import (
 )
 
 __all__ = [
-    "AuthSuccessResponse",
-    "EmailVerificationRequiredResponse",
+    "ExternalProviders",
     "HealthResponse",
     "LoginRequest",
     "LoginResponse",
